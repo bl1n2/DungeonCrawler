@@ -1,0 +1,55 @@
+# Dungeon layout. The first room is where the player starts.
+# Format:  [id]  /  name:  /  desc:  /  exit: <dir> -> <id>  /  item: name | desc | atk=N def=N heal=N  /  monster: <id>
+# You only need to declare each exit from one side; the way back is created automatically.
+
+[entrance]
+name: Dungeon Entrance
+desc: A narrow stairwell ends in a damp stone chamber. A torch gutters in an iron bracket, and the only way forward is a worn archway to the north.
+exit: north -> hall
+item: torch | A guttering torch that smells of old pitch.
+
+[hall]
+name: Great Hall
+desc: A vast hall with cracked pillars and a long-dead banquet table. Tattered banners hang from the rafters, and doorways open in every direction.
+exit: east -> armory
+exit: west -> storeroom
+exit: north -> crypt
+
+[armory]
+name: Armory
+desc: Rusted weapon racks line the walls. Most of the gear has rotted away, but a few pieces still gleam beneath the dust.
+item: sword | A notched but serviceable blade. | atk=3
+item: wooden shield | Scarred oak banded with iron. | def=1
+monster: slime
+
+[storeroom]
+name: Storeroom
+desc: Shelves of splintered crates and shattered barrels fill this cramped room. Something flutters in the darkness overhead.
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: bat
+
+[crypt]
+name: Crypt
+desc: Cold air hangs over rows of stone sarcophagi, their lids carved with faces worn smooth by time. Bones crunch underfoot.
+exit: east -> barracks
+exit: north -> den
+monster: skeleton
+
+[barracks]
+name: Goblin Barracks
+desc: A filthy camp of bedrolls, gnawed bones, and a smoldering fire pit. Crude drawings of a crowned skull cover the walls.
+item: leather armor | Stiff, patched, and smelling of goblin. | def=2
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: goblin
+
+[den]
+name: Ogre's Den
+desc: A cavernous chamber reeking of rot. Giant bones and torn armor are heaped into a crude nest, and a heavy door of black iron stands to the north.
+exit: north -> sanctum
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: ogre
+
+[sanctum]
+name: Lich's Sanctum
+desc: Black candles burn with green fire around a raised dais. The air hums with old, hungry magic, and something ancient is waiting.
+monster: lich
