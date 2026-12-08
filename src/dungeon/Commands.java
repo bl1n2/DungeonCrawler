@@ -12,8 +12,9 @@ public final class Commands {
         r.register("look", Commands::look, "look", "l");
         r.register("take <item>", Commands::take, "take", "get", "pickup");
         r.register("inventory", Commands::inventory, "inventory", "inv", "i");
-        r.register("status  (HP, attack, defense)", Commands::status, "status", "stats");
+        r.register("status  (level, XP, HP, attack, defense)", Commands::status, "status", "stats");
         r.register("drink  (use a healing potion)", Commands::drink, "drink", "use");
+        r.register("rest  (recover HP, but wandering monsters may find you)", Commands::rest, "rest", "sleep", "camp");
         r.register("fight  (attack a monster in the room)", Commands::fight, "fight", "attack");
         r.register("help", Commands::help, "help", "?");
         r.register("quit", (g, a) -> g.quit(), "quit", "exit", "q");
@@ -80,7 +81,8 @@ public final class Commands {
 
     static void status(Game game, List<String> args) {
         Player p = game.player();
-        game.say("HP " + p.getHp() + "/" + p.getMaxHp()
+        game.say("Level " + p.getLevel() + " (" + p.getXp() + "/" + p.xpToNextLevel() + " XP)"
+            + " | HP " + p.getHp() + "/" + p.getMaxHp()
             + " | Attack " + p.attackPower() + " | Defense " + p.defense());
     }
 
@@ -104,6 +106,23 @@ public final class Commands {
 
     static void drink(Game game, List<String> args) {
         drinkPotion(game);
+    }
+
+    /** Heals some HP; each rest is riskier than the last. An ambush starts a fight right away. */
+    static void rest(Game game, List<String> args) {
+        Player p = game.player();
+        if (p.getHp() >= p.getMaxHp()) {
+            game.say("You're already at full health.");
+            return;
+        }
+        boolean ambushed = Rng.nextInt(100) < p.ambushChancePercent();   // roll before the count goes up
+        int healed = p.rest();
+        game.say("You rest for a while and recover " + healed + " HP. (" + p.getHp() + "/" + p.getMaxHp() + ")");
+        if (ambushed) {
+            game.ambush();
+        } else {
+            game.say("(Risk of an ambush if you rest again: " + p.ambushChancePercent() + "%)");
+        }
     }
 
     static void fight(Game game, List<String> args) {

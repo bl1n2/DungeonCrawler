@@ -9,6 +9,7 @@ public class Room {
     private final Map<Direction, Room> exits = new EnumMap<>(Direction.class);
     private final List<Item> items = new ArrayList<>();
     private final List<Monster> monsters = new ArrayList<>();
+    private boolean randomEncounterPending;
 
     public Room(String name, String description) {
         this.name = name;
@@ -55,6 +56,18 @@ public class Room {
 
     public void removeMonster(Monster monster) {
         monsters.remove(monster);
+    }
+
+    /** Marks this room as holding a random monster, rolled the first time someone enters. */
+    public void markRandomEncounter() {
+        randomEncounterPending = true;
+    }
+
+    /** Rolls the room's random monster (once). Later calls do nothing. */
+    public void rollPendingEncounter() {
+        if (!randomEncounterPending) return;
+        randomEncounterPending = false;
+        monsters.add(Monsters.randomEncounter());
     }
 
     public Optional<Monster> firstLivingMonster() {

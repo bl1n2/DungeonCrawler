@@ -13,7 +13,8 @@ import java.util.*;
  *   desc: One or more lines of description.
  *   exit: north -> other_room_id        (the way back is created automatically)
  *   item: name | description | atk=3 def=1 heal=15     (stats optional)
- *   monster: goblin
+ *   monster: goblin                    (or "monster: random" for a random non-boss monster,
+ *                                       rolled the first time the player enters; one per room)
  *
  * The first room in the file is where the player starts.
  */
@@ -87,7 +88,14 @@ public final class WorldLoader {
             }
             Room room = new Room(s.name, s.description);
             for (Item item : s.items) room.addItem(item);
+            if (s.monsters.size() > 1) {
+                throw new IllegalArgumentException("Room [" + s.id + "]: at most one 'monster:' line per room");
+            }
             for (String monsterId : s.monsters) {
+                if (monsterId.equals("random")) {
+                    room.markRandomEncounter();
+                    continue;
+                }
                 try {
                     room.addMonster(Monsters.create(monsterId));
                 } catch (IllegalArgumentException ex) {

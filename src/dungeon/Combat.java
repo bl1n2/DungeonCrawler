@@ -1,7 +1,5 @@
 package dungeon;
 
-import java.util.Random;
-
 /** One fight, start to finish. Player and monster alternate turns until someone drops or you flee. */
 public class Combat {
     public enum Result { WON, FLED, PLAYER_DIED, QUIT }
@@ -11,7 +9,6 @@ public class Combat {
     private final Game game;
     private final Player player;
     private final Monster monster;
-    private final Random rng = new Random();
 
     public Combat(Game game, Monster monster) {
         this.game = game;
@@ -23,7 +20,7 @@ public class Combat {
         game.say("\n*** " + monster.name() + " attacks! ***");
 
         while (true) {
-            game.say(CombatView.render(monster, player.getHp(), player.getMaxHp()));
+            game.say(CombatView.render(monster, player));
             String input = game.readLine("[attack / defend / potion / flee] > ");
             if (input == null) {               // input stream closed
                 game.quit();
@@ -88,7 +85,7 @@ public class Combat {
 
     private boolean flee() {
         Room back = player.getPreviousLocation();
-        if (back != null && rng.nextInt(100) < FLEE_CHANCE_PERCENT) {
+        if (back != null && Rng.nextInt(100) < FLEE_CHANCE_PERCENT) {
             player.setLocation(back);
             game.say("You scramble away from " + monster.name() + "!");
             return true;
@@ -99,6 +96,6 @@ public class Combat {
 
     /** base-1, base, or base+1 (never below 1). */
     private int roll(int base) {
-        return Math.max(1, base + rng.nextInt(3) - 1);
+        return Math.max(1, base + Rng.nextInt(3) - 1);
     }
 }

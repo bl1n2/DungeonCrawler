@@ -1,6 +1,8 @@
 # Dungeon layout. The first room is where the player starts.
-# Format:  [id]  /  name:  /  desc:  /  exit: <dir> -> <id>  /  item: name | desc | atk=N def=N heal=N  /  monster: <id>
-# You only need to declare each exit from one side; the way back is created automatically.
+# Format:  [id]  /  name:  /  desc:  /  exit: <dir> -> <id>  /  item: name | desc | atk=N def=N heal=N  /  monster: <id or random>
+# - You only need to declare each exit from one side; the way back is created automatically.
+# - "monster: random" picks any non-boss monster the first time the player enters the room.
+# - At most one monster per room. The Lich is a fixed boss and never appears randomly.
 
 [entrance]
 name: Dungeon Entrance
@@ -18,36 +20,92 @@ exit: north -> crypt
 [armory]
 name: Armory
 desc: Rusted weapon racks line the walls. Most of the gear has rotted away, but a few pieces still gleam beneath the dust.
+exit: east -> guard_post
 item: sword | A notched but serviceable blade. | atk=3
 item: wooden shield | Scarred oak banded with iron. | def=1
-monster: slime
+monster: random
+
+[guard_post]
+name: Guard Post
+desc: A cramped checkpoint beneath a rusted portcullis. An overturned table and a scatter of dice suggest the watch left in a hurry.
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: random
 
 [storeroom]
 name: Storeroom
-desc: Shelves of splintered crates and shattered barrels fill this cramped room. Something flutters in the darkness overhead.
+desc: Shelves of splintered crates and shattered barrels fill this cramped room. Something stirs in the darkness.
+exit: west -> pit
+exit: north -> cellar
 item: healing potion | A small vial of warm red liquid. | heal=15
-monster: bat
+monster: random
+
+[pit]
+name: Plague Pit
+desc: A round shaft slick with mud and rot. The stench makes your eyes water, and the muck seems to move when you aren't looking.
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: random
+
+[cellar]
+name: Flooded Cellar
+desc: Ankle-deep black water laps at rotting casks. Something drips steadily in the dark, and the walls are slick with moss.
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: random
 
 [crypt]
 name: Crypt
 desc: Cold air hangs over rows of stone sarcophagi, their lids carved with faces worn smooth by time. Bones crunch underfoot.
 exit: east -> barracks
+exit: west -> tomb
 exit: north -> den
-monster: skeleton
+monster: random
+
+[tomb]
+name: Frozen Tomb
+desc: Frost glitters across a burial chamber sealed against the ages. A great stone coffin stands open, and the cold here has teeth.
+item: frost-rimed axe | A burial axe still edged with ice. | atk=4
+monster: random
 
 [barracks]
 name: Goblin Barracks
 desc: A filthy camp of bedrolls, gnawed bones, and a smoldering fire pit. Crude drawings of a crowned skull cover the walls.
+exit: north -> library
 item: leather armor | Stiff, patched, and smelling of goblin. | def=2
 item: healing potion | A small vial of warm red liquid. | heal=15
-monster: goblin
+monster: random
+
+[library]
+name: Ruined Library
+desc: Collapsed shelves bury a thousand rotted books. A few torn pages flutter in a draft rising from somewhere far below.
+item: old tome | Crumbling pages in a script you can't read.
+monster: random
 
 [den]
 name: Ogre's Den
 desc: A cavernous chamber reeking of rot. Giant bones and torn armor are heaped into a crude nest, and a heavy door of black iron stands to the north.
 exit: north -> sanctum
+exit: west -> gallery
+exit: east -> forge
 item: healing potion | A small vial of warm red liquid. | heal=15
-monster: ogre
+monster: random
+
+[forge]
+name: Forgotten Forge
+desc: A cold anvil sits in the middle of a soot-black chamber. Ash drifts across the floor, and one blade on the rack still glows faintly.
+item: runed blade | A dwarf-forged sword etched with faintly glowing runes. | atk=5
+monster: random
+
+[gallery]
+name: Gallery of Knights
+desc: Rows of empty suits of armor stand at attention along a long hall. Something here is not as empty as it looks.
+exit: north -> chapel
+item: knight's helm | A dented helm with a plume of grey horsehair. | def=1
+monster: random
+
+[chapel]
+name: Chapel of Ash
+desc: Broken pews face an altar buried under grey ash. Cracked windows of black glass let in no light at all.
+item: healing potion | A small vial of warm red liquid. | heal=15
+monster: random
 
 [sanctum]
 name: Lich's Sanctum

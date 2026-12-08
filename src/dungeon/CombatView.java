@@ -11,15 +11,16 @@ public final class CombatView {
 
     private static final int BAR_WIDTH = 20;
 
-    public static String render(Monster monster, int playerHp, int playerMaxHp) {
+    public static String render(Monster monster, Player player) {
         String[] sprite = Sprites.get(monster.spriteId());
         int spriteWidth = Arrays.stream(sprite).mapToInt(String::length).max().orElse(0);
 
         String title = monster.name().toUpperCase();
-        String enemyBar  = "Enemy " + bar(monster.getHp(), monster.getMaxHp())
+        String enemyBar  = "Enemy  " + bar(monster.getHp(), monster.getMaxHp())
                          + " " + monster.getHp() + "/" + monster.getMaxHp();
-        String playerBar = "You   " + bar(playerHp, playerMaxHp)
-                         + " " + playerHp + "/" + playerMaxHp;
+        String playerBar = padRight("You L" + player.getLevel(), 6) + " "
+                         + bar(player.getHp(), player.getMaxHp())
+                         + " " + player.getHp() + "/" + player.getMaxHp();
 
         int inner = Math.max(
             Math.max(spriteWidth, title.length()),

@@ -22,6 +22,7 @@ public class Game {
         say("=== DUNGEON CRAWLER ===");
         say("Find your way to the Lich in the depths. Type 'help' for commands.\n");
         say(player.getLocation().describe());
+        checkEncounter();   // in case the start room has a monster
 
         while (running) {
             String line = readLine("\n> ");
@@ -51,20 +52,34 @@ public class Game {
     /** Starts a fight if there's a living monster in the player's current room. */
     public void checkEncounter() {
         Room room = player.getLocation();
+        room.rollPendingEncounter();   // random rooms pick their monster the first time you walk in
         Optional<Monster> found = room.firstLivingMonster();
         if (found.isEmpty()) return;
 
-        Monster monster = found.get();
+        fight(found.get(), true);
+    }
+
+    /** A wandering monster finds the player mid-rest. It isn't tied to any room. */
+    public void ambush() {
+        say("\nYour rest is interrupted!");
+        fight(Monsters.randomEncounter(), false);
+    }
+
+    /** Runs one combat and applies the outcome. */
+    private void fight(Monster monster, boolean roomMonster) {
+        Room room = player.getLocation();   // captured now: fleeing changes the player's location
         Combat.Result result = new Combat(this, monster).run();
 
         switch (result) {
             case WON -> {
-                room.removeMonster(monster);
+                room.removeMonster(monster);   // harmless for ambushers, who aren't in the room
                 if (monster.isBoss()) {
                     say("\n*** The " + monster.name() + " crumbles to dust. You have conquered the dungeon! ***");
+                    say("You finished at level " + player.getLevel() + ".");
                     quit();
                 } else {
-                    say(room.describe());
+                    awardXp(monster);
+                    if (roomMonster) say(room.describe());
                 }
             }
             case FLED -> say(player.getLocation().describe());
@@ -73,6 +88,16 @@ public class Game {
                 quit();
             }
             case QUIT -> { }   // Combat already called quit()
+        }
+    }
+
+    private void awardXp(Monster monster) {
+        player.addXp(monster.xpReward());
+        say("You gain " + monster.xpReward() + " XP.");
+        while (player.canLevelUp()) {
+            player.levelUp();
+            say("*** LEVEL UP! You are now level " + player.getLevel()
+                + " (max HP " + player.getMaxHp() + ", attack " + player.attackPower() + ") ***");
         }
     }
 
